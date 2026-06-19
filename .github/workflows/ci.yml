@@ -1,0 +1,36 @@
+name: web-site-2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v3
+
+      - name: Hacer login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Construir la imagen docker
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/web-site-2:v1 .
+
+      - name: Ejecutar la imagen
+        run: |
+          docker run -d --name website -p 8083:80 ${{ secrets.DOCKER_USERNAME }}/web-site-2:v1
+
+      - name: Validar que la app si funcione
+        run: |
+          sleep 3
+          curl http://localhost:8083
+
+      - name: Publicar la imagen docker hub
+        run: |
+          docker push ${{ secrets.DOCKER_USERNAME }}/web-site-2:v1
